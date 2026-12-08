@@ -1,29 +1,63 @@
 import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
+import { useCityContext } from "../../hooks/useCityContext";
 
-export default function SEO({
-  title,
-  description,
-  keywords,
-  url,
-  image = "https://capitalcleaning.site/images/logo.png",
-}) {
+export default function SEO({ title, description, keywords, url, image }) {
   const location = useLocation();
+  const { city } = useCityContext();
 
-  // Determine active city based on URL path to optimize Local SEO dynamically
-  const isLahore = location.pathname.startsWith("/lahore");
+  // Base URL matching .htaccess (https://www.capitalcleaning.site)
+  const baseUrl = "https://www.capitalcleaning.site";
+  const cleanPath =
+    location.pathname === "/" ? "/" : location.pathname.replace(/\/+$/, "");
 
-  // Dynamic variables for Local SEO & Schema
-  const targetCityName = isLahore ? "Lahore" : "Islamabad & Rawalpindi";
-  const schemaAreaServed = isLahore
-    ? [{ "@type": "City", name: "Lahore" }]
-    : [
-        { "@type": "City", name: "Islamabad" },
-        { "@type": "City", name: "Rawalpindi" },
-      ];
+  // Use provided URL (normalized to www) or auto-build from current route
+  const canonicalUrl = url
+    ? url.replace("https://capitalcleaning.site", baseUrl)
+    : `${baseUrl}${cleanPath}`;
 
-  // Dynamic business contact info based on city
-  const businessPhone = isLahore ? "+923117838413" : "+923137332085"; // Replace Lahore number when you have it
+  // Normalize image path to full URL with new HD logo-icon fallback
+  const ogImage = image
+    ? image.startsWith("http")
+      ? image.replace("https://capitalcleaning.site", baseUrl)
+      : `${baseUrl}${image}`
+    : `${baseUrl}/images/logo-icon.png`;
+
+  // Dynamic Schema areaServed based on active city
+  // Dynamic Schema areaServed based on active city
+  const schemaAreaServed =
+    city.slug === "islamabad"
+      ? [{ "@type": "City", name: "Islamabad" }]
+      : city.slug === "rawalpindi"
+        ? [{ "@type": "City", name: "Rawalpindi" }]
+        : city.slug === "lahore"
+          ? [{ "@type": "City", name: "Lahore" }]
+          : city.slug === "sargodha"
+            ? [{ "@type": "City", name: "Sargodha" }]
+            : [
+                { "@type": "City", name: "Islamabad" },
+                { "@type": "City", name: "Rawalpindi" },
+              ];
+
+  // Dynamic Schema Address Locality & Region
+  const addressLocality =
+    city.slug === "rawalpindi"
+      ? "Rawalpindi"
+      : city.slug === "lahore"
+        ? "Lahore"
+        : city.slug === "sargodha"
+          ? "Sargodha"
+          : "Islamabad";
+
+  const addressRegion =
+    city.slug === "rawalpindi" ||
+    city.slug === "lahore" ||
+    city.slug === "sargodha"
+      ? "Punjab"
+      : "Islamabad Capital Territory";
+
+  // Format phone number to international +92 format for Schema
+  const formattedPhone = `+${city.whatsapp}`;
 
   // Extract clean service name from SEO title
   const serviceName = title?.split(" | ")[0] || title;
@@ -31,33 +65,33 @@ export default function SEO({
   const schema = {
     "@context": "https://schema.org",
     "@type": "Service",
-    "@id": `${url}#service`,
+    "@id": `${canonicalUrl}#service`,
     name: serviceName,
     description: description,
-    url: url,
-    image: image,
+    url: canonicalUrl,
+    image: ogImage,
     serviceType: serviceName,
-    areaServed: schemaAreaServed, // Dynamically assigned
+    areaServed: schemaAreaServed,
     provider: {
       "@type": "LocalBusiness",
-      "@id": "https://capitalcleaning.site/#business",
+      "@id": `${baseUrl}/#business`,
       name: "Capital Cleaning & Maintenance",
-      image: "https://capitalcleaning.site/images/logo.png",
+      image: `${baseUrl}/images/logo-icon.png`,
       logo: {
         "@type": "ImageObject",
-        url: "https://capitalcleaning.site/images/logo.png",
+        url: `${baseUrl}/images/logo-icon.png`,
       },
-      url: "https://capitalcleaning.site",
-      telephone: businessPhone, // Dynamically assigned
+      url: baseUrl,
+      telephone: formattedPhone,
       priceRange: "PKR",
       address: {
         "@type": "PostalAddress",
-        // Base address set to HQ, you can make this dynamic too if you have a Lahore office address
-        addressLocality: "Islamabad",
-        addressRegion: "Islamabad Capital Territory",
+        streetAddress: city.address,
+        addressLocality: addressLocality,
+        addressRegion: addressRegion,
         addressCountry: "PK",
       },
-      areaServed: schemaAreaServed, // Dynamically assigned
+      areaServed: schemaAreaServed,
       openingHoursSpecification: [
         {
           "@type": "OpeningHoursSpecification",
@@ -90,14 +124,14 @@ export default function SEO({
         name="robots"
         content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"
       />
-      <meta name="theme-color" content="#2563eb" />
+      <meta name="theme-color" content="#1D4ED8" />
 
       {/* Canonical URL */}
-      <link rel="canonical" href={url} />
+      <link rel="canonical" href={canonicalUrl} />
 
       {/* Geo Tags for Local SEO */}
       <meta name="geo.region" content="PK" />
-      <meta name="geo.placename" content={targetCityName} />
+      <meta name="geo.placename" content={city.name} />
 
       {/* =========================
           OPEN GRAPH
@@ -105,11 +139,11 @@ export default function SEO({
       <meta property="og:type" content="website" />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
-      <meta property="og:url" content={url} />
-      <meta property="og:image" content={image} />
+      <meta property="og:url" content={canonicalUrl} />
+      <meta property="og:image" content={ogImage} />
       <meta
         property="og:image:alt"
-        content={`${serviceName} in ${targetCityName}`}
+        content={`${serviceName} in ${city.name}`}
       />
       <meta property="og:site_name" content="Capital Cleaning & Maintenance" />
 
@@ -119,10 +153,10 @@ export default function SEO({
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={image} />
+      <meta name="twitter:image" content={ogImage} />
       <meta
         name="twitter:image:alt"
-        content={`${serviceName} in ${targetCityName}`}
+        content={`${serviceName} in ${city.name}`}
       />
 
       {/* =========================

@@ -1,6 +1,4 @@
-// src/pages/ContactUs.jsx
-
-import React, { useMemo } from "react";
+import React from "react";
 import { motion } from "framer-motion";
 import {
   FaWhatsapp,
@@ -9,8 +7,9 @@ import {
   FaMapMarkerAlt,
   FaClock,
   FaArrowRight,
+  FaBuilding,
 } from "react-icons/fa";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import {
   trackWhatsAppConversion,
@@ -19,98 +18,32 @@ import {
 } from "../utils/googleAds";
 
 import SEO from "../components/seo/SEO";
-import { CITY_CONFIG } from "../config/cityConfig";
+import { useCityContext } from "../hooks/useCityContext";
+import { services } from "../data/siteData";
 
 const ContactUs = () => {
-  const location = useLocation();
+  // ✅ Universal City Context (Islamabad, Rawalpindi, Lahore, ya Twin Cities default)
+  const { city, basePath } = useCityContext();
 
-  // Active City Config load karein
-  const isLahore = location.pathname.startsWith("/lahore");
-  const cityInfo = isLahore ? CITY_CONFIG.lahore : CITY_CONFIG.isb_rwp;
-
-  const whatsappLink = `${cityInfo.whatsappLink}?text=${encodeURIComponent(
-    `Hi, I want Cleaning and Maintenance service from Capital Cleaning and Maintenance in ${cityInfo.cityName}`,
+  const whatsappLink = `https://wa.me/${city.whatsapp}?text=${encodeURIComponent(
+    `Assalam-o-Alaikum Capital Cleaning & Maintenance, I want to book a service in ${city.name}.`,
   )}`;
 
-  // Services List
-  const services = useMemo(
-    () => [
-      { title: "Home Deep Cleaning", slug: "home-deep-cleaning" },
-      { title: "Office Cleaning", slug: "office-cleaning" },
-      { title: "Sofa Cleaning", slug: "sofa-cleaning" },
-      { title: "Carpet Cleaning", slug: "carpet-cleaning" },
-      { title: "Mattress Cleaning", slug: "mattress-cleaning" },
-      { title: "Water Tank Cleaning", slug: "water-tank-cleaning" },
-      { title: "Solar Panel Cleaning", slug: "solar-panel-cleaning" },
-      { title: "Painting", slug: "painting" },
-      { title: "Plumbing", slug: "plumbing" },
-      { title: "Electrical", slug: "electrical" },
-    ],
-    [],
-  );
+  // ✅ Dynamic Google Map Query
+  const mapQuery =
+    city.slug === "" || city.slug === "islamabad"
+      ? "G-11%20Islamabad"
+      : encodeURIComponent(city.name);
 
-  // Service Areas Data Array
-  const serviceAreas = [
-    {
-      city: "Lahore",
-      areas: [
-        "DHA Lahore (Ph 1-9)",
-        "Gulberg",
-        "Bahria Town",
-        "Johar Town",
-        "Model Town",
-        "Askari",
-        "Cantt",
-        "Lake City",
-      ],
-    },
-    {
-      city: "Islamabad",
-      areas: [
-        "F-6 / F-7 / F-8",
-        "F-10 / F-11",
-        "G-9 / G-10 / G-11",
-        "E-11 / G-13",
-        "I-8 / I-9",
-        "DHA Islamabad",
-        "Gulberg Greens",
-      ],
-    },
-    {
-      city: "Rawalpindi",
-      areas: [
-        "Bahria Town (Ph 1-8)",
-        "DHA Phase 1–5",
-        "Askari 10 / 14",
-        "Chaklala Scheme",
-        "Satellite Town",
-        "Saddar & Westridge",
-        "Adyala Road",
-      ],
-    },
-  ];
-
-  // ==============================
-  // DYNAMIC MAP CONFIGURATION
-  // ==============================
-  // Note: Standard iframe allows only 1 pin.
-  // We place the pin at G-11 (for Isb/Rwp) and Zoom out (z=11) to show both cities.
-  const mapQuery = isLahore ? "Lahore" : "G-11%20Islamabad";
-  const mapZoom = isLahore ? "12" : "11";
+  const mapZoom = city.slug === "" ? "11" : "12";
   const mapSrc = `https://maps.google.com/maps?q=${mapQuery}&t=&z=${mapZoom}&ie=UTF8&iwloc=&output=embed`;
-
-  // Determine which areas to show based on the current city view
-  const displayAreas = isLahore
-    ? serviceAreas.filter((area) => area.city === "Lahore")
-    : serviceAreas.filter((area) => area.city !== "Lahore");
 
   return (
     <>
       <SEO
-        title={`Contact Us | Capital Cleaning & Maintenance ${cityInfo.cityName}`}
-        description={`Contact Capital Cleaning & Maintenance for Professional Services including Home Deep Cleaning, Sofa Cleaning, Painting, Plumbing, and more in ${cityInfo.cityName}.`}
-        keywords={`Contact Cleaning Services ${cityInfo.cityName}, Cleaning Services Islamabad, Cleaning Services Rawalpindi, Home Deep Cleaning Lahore, Sofa Cleaning`}
-        url={`https://capitalcleaning.site${location.pathname}`}
+        title={`Contact Us | Capital Cleaning & Maintenance ${city.name}`}
+        description={`Contact Capital Cleaning & Maintenance for Home Deep Cleaning, Sofa Cleaning, Geyser & AC Repair, and Roof Waterproofing in ${city.name}. Call ${city.phone} for same-day service.`}
+        keywords={`Contact Cleaning Services ${city.name}, Geyser Repair ${city.name}, AC Repair ${city.name}, Waterproofing ${city.name}, Sofa Cleaning ${city.name}`}
       />
 
       <div className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-gray-50 px-4 py-12">
@@ -125,13 +58,12 @@ const ContactUs = () => {
             Capital Cleaning & Maintenance Services
           </h1>
           <p className="text-blue-600 font-semibold mt-2 text-lg">
-            {cityInfo.cityName}
+            {city.name}
           </p>
           <p className="text-gray-600 mt-5 text-lg leading-8">
-            Providing top-tier Home Deep Cleaning, Office Cleaning, Sofa
-            Cleaning, Carpet Cleaning, Water Tank Cleaning, Solar Panel
-            Cleaning, Painting, Plumbing, and Electrical Services in{" "}
-            {cityInfo.cityName}.
+            Providing top-tier Home Deep Cleaning, Office Cleaning, Sofa &
+            Carpet Cleaning, Water Tank & Solar Panel Cleaning, Geyser & AC
+            Repair, and Roof Waterproofing Services in {city.name}.
           </p>
 
           <div className="flex flex-wrap justify-center gap-4 mt-8">
@@ -146,12 +78,12 @@ const ContactUs = () => {
               <FaWhatsapp className="text-xl" /> WhatsApp Now
             </a>
             <a
-              href={`tel:${cityInfo.phone.replace(/[^0-9+]/g, "")}`}
+              href={`tel:${city.phone.replace(/[^0-9+]/g, "")}`}
               onClick={trackCallConversion}
               aria-label="Call us directly"
               className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-semibold flex items-center gap-3 transition"
             >
-              <FaPhoneAlt /> Call: {cityInfo.phone}
+              <FaPhoneAlt /> Call: {city.phone}
             </a>
           </div>
         </motion.div>
@@ -170,40 +102,46 @@ const ContactUs = () => {
               Get in Touch
             </h2>
             <div className="space-y-5">
-              {/* Service Areas Array Mapping (DYNAMIC BASED ON CITY) */}
+              {/* Office / Dispatch Address */}
+              <div className="flex items-start gap-4 bg-gray-50 rounded-xl p-4">
+                <FaBuilding className="text-blue-600 mt-1 text-xl flex-shrink-0" />
+                <div>
+                  <h3 className="font-semibold text-gray-900">
+                    Office / Service Hub
+                  </h3>
+                  <p className="text-gray-600 text-sm mt-0.5">{city.address}</p>
+                </div>
+              </div>
+
+              {/* Dynamic Service Areas Array Mapping */}
               <div className="flex items-start gap-4 bg-gray-50 rounded-xl p-4">
                 <FaMapMarkerAlt className="text-blue-600 mt-1 text-xl flex-shrink-0" />
                 <div className="w-full">
-                  <h3 className="font-semibold text-lg mb-3">Service Areas</h3>
-                  <div
-                    className={`grid ${isLahore ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-2"} gap-4 text-gray-600`}
-                  >
-                    {displayAreas.map((region) => (
-                      <div key={region.city}>
-                        <h4 className="font-semibold text-blue-600 mb-2">
-                          {region.city}
-                        </h4>
-                        <ul className="space-y-1 text-sm">
-                          {region.areas.map((area, index) => (
-                            <li key={index}>✓ {area}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
+                  <h3 className="font-semibold text-lg mb-2 text-gray-900">
+                    Service Areas in {city.name}
+                  </h3>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-sm text-gray-600">
+                    {Array.isArray(city.areas) &&
+                      city.areas.map((area, index) => (
+                        <li key={index} className="flex items-center gap-1.5">
+                          <span className="text-blue-600 font-bold">✓</span>
+                          <span>{area}</span>
+                        </li>
+                      ))}
+                  </ul>
                 </div>
               </div>
 
               {/* Phone Info */}
               <a
-                href={`tel:${cityInfo.phone.replace(/[^0-9+]/g, "")}`}
+                href={`tel:${city.phone.replace(/[^0-9+]/g, "")}`}
                 onClick={trackCallConversion}
                 className="flex items-start gap-4 bg-gray-50 rounded-xl p-4 hover:bg-blue-50 transition"
               >
                 <FaPhoneAlt className="text-blue-600 mt-1 text-xl flex-shrink-0" />
                 <div>
                   <h3 className="font-semibold">Phone Number</h3>
-                  <p className="text-gray-600">{cityInfo.phone}</p>
+                  <p className="text-gray-600">{city.phone}</p>
                 </div>
               </a>
 
@@ -237,10 +175,10 @@ const ContactUs = () => {
             <div className="mt-8 bg-blue-600 text-white rounded-2xl p-6 shadow-md">
               <h3 className="text-xl font-bold mb-4">Why Choose Us?</h3>
               <ul className="space-y-2 text-blue-50">
-                <li>✔ Experienced Cleaning Professionals</li>
+                <li>✔ Experienced Cleaning & Repair Professionals</li>
                 <li>✔ Same Day Service Available</li>
                 <li>✔ Affordable & Transparent Pricing</li>
-                <li>✔ Eco-Friendly Cleaning Products</li>
+                <li>✔ Eco-Friendly Cleaning & Waterproofing Products</li>
                 <li>✔ Residential & Commercial Services</li>
               </ul>
             </div>
@@ -250,35 +188,29 @@ const ContactUs = () => {
           <div className="flex flex-col h-full">
             <div>
               <h2 className="text-3xl font-bold text-gray-800 mb-6">
-                Our Services
+                Our Services in {city.shortName}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {services.map((service) => {
-                  const targetPath = isLahore
-                    ? `/lahore/service/${service.slug}`
-                    : `/service/${service.slug}`;
-
-                  return (
-                    <Link
-                      key={service.slug}
-                      to={targetPath}
-                      className="group bg-blue-50 rounded-xl p-4 font-medium text-gray-700 hover:bg-blue-100 hover:text-blue-700 transition flex items-center justify-between"
-                    >
-                      <span className="truncate">✓ {service.title}</span>
-                      <FaArrowRight className="text-blue-500 text-sm opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition" />
-                    </Link>
-                  );
-                })}
+                {services.map((service) => (
+                  <Link
+                    key={service.slug}
+                    to={`${basePath}/service/${service.slug}`}
+                    className="group bg-blue-50 rounded-xl p-4 font-medium text-gray-700 hover:bg-blue-100 hover:text-blue-700 transition flex items-center justify-between"
+                  >
+                    <span className="truncate">✓ {service.title}</span>
+                    <FaArrowRight className="text-blue-500 text-sm opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition" />
+                  </Link>
+                ))}
               </div>
             </div>
 
             {/* Google Map Section */}
             <div className="mt-8 flex-grow">
               <h3 className="text-xl font-bold text-gray-800 mb-4">
-                Our Service Area
+                Our Service Area ({city.name})
               </h3>
               <iframe
-                title={`Capital Cleaning & Maintenance Service Area - ${cityInfo.cityName}`}
+                title={`Capital Cleaning & Maintenance Service Area - ${city.name}`}
                 src={mapSrc}
                 className="w-full h-64 md:h-72 rounded-2xl border shadow-sm"
                 loading="lazy"
@@ -292,8 +224,8 @@ const ContactUs = () => {
                 Need Professional Service?
               </h2>
               <p className="mt-2 text-blue-100">
-                Contact our expert team today for cleaning and maintenance
-                services in {cityInfo.cityName}.
+                Contact our expert team today for cleaning, repair, and
+                waterproofing services in {city.name}.
               </p>
               <div className="flex flex-wrap justify-center gap-4 mt-6">
                 <a
@@ -306,7 +238,7 @@ const ContactUs = () => {
                   <FaWhatsapp className="text-xl" /> Chat on WhatsApp
                 </a>
                 <a
-                  href={`tel:${cityInfo.phone.replace(/[^0-9+]/g, "")}`}
+                  href={`tel:${city.phone.replace(/[^0-9+]/g, "")}`}
                   onClick={trackCallConversion}
                   className="bg-white text-blue-700 hover:bg-gray-100 px-6 py-3 rounded-xl font-semibold flex items-center gap-2 transition"
                 >

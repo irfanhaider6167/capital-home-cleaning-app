@@ -1,21 +1,17 @@
 import { motion } from "framer-motion";
 import { FaWhatsapp, FaPhoneAlt } from "react-icons/fa";
-import { useLocation } from "react-router-dom";
 import {
   trackWhatsAppConversion,
   trackCallConversion,
 } from "../utils/googleAds";
-import { CITY_CONFIG } from "../config/cityConfig";
+import { useCityContext } from "../hooks/useCityContext";
 
 function FloatingActions() {
-  const location = useLocation();
-
-  // URL check karke active city config select karein
-  const isLahore = location.pathname.startsWith("/lahore");
-  const config = isLahore ? CITY_CONFIG.lahore : CITY_CONFIG.isb_rwp;
+  // ✅ Universal City Context (Islamabad, Rawalpindi, Lahore, ya Twin Cities default)
+  const { city } = useCityContext();
 
   const whatsappMessage = encodeURIComponent(
-    `Hi, I need cleaning service in ${config.cityName}`,
+    `Assalam-o-Alaikum Capital Cleaning & Maintenance, I need a service in ${city.name}.`,
   );
 
   return (
@@ -27,7 +23,7 @@ function FloatingActions() {
     >
       {/* CALL NOW */}
       <motion.a
-        href={`tel:${config.phone.replace(/[^0-9+]/g, "")}`}
+        href={`tel:${city.phone.replace(/[^0-9+]/g, "")}`}
         onClick={trackCallConversion}
         whileHover={{ scale: 1.15 }}
         whileTap={{ scale: 0.9 }}
@@ -37,7 +33,7 @@ function FloatingActions() {
           duration: 2.5,
         }}
         className="relative bg-[#2563EB] text-white p-4 rounded-full shadow-xl"
-        aria-label={`Call ${config.cityName} team`}
+        aria-label={`Call ${city.name} team`}
       >
         <span className="absolute inset-0 rounded-full bg-blue-500 opacity-40 animate-ping"></span>
         <FaPhoneAlt size={20} />
@@ -45,9 +41,9 @@ function FloatingActions() {
 
       {/* WHATSAPP */}
       <motion.a
-        href={`${config.whatsappLink}?text=${whatsappMessage}`}
+        href={`https://wa.me/${city.whatsapp}?text=${whatsappMessage}`}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         onClick={trackWhatsAppConversion}
         whileHover={{ scale: 1.15 }}
         whileTap={{ scale: 0.9 }}
@@ -57,7 +53,7 @@ function FloatingActions() {
           duration: 2.8,
         }}
         className="relative bg-green-500 text-white p-4 rounded-full shadow-xl"
-        aria-label={`WhatsApp ${config.cityName} team`}
+        aria-label={`WhatsApp ${city.name} team`}
       >
         <span className="absolute inset-0 rounded-full bg-green-400 opacity-40 animate-ping"></span>
         <FaWhatsapp size={22} />

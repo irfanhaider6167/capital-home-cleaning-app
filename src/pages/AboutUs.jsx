@@ -1,113 +1,29 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Link, useLocation } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import { Link } from "react-router-dom";
 import { trackWhatsAppConversion } from "../utils/googleAds";
-import { CITY_CONFIG } from "../config/cityConfig";
+import { useCityContext } from "../hooks/useCityContext";
+import { services } from "../data/siteData";
+import SEO from "../components/seo/SEO";
 
 const AboutUs = () => {
-  const location = useLocation();
+  const { city, basePath } = useCityContext();
 
-  // URL check karke active city config set karein
-  const isLahore = location.pathname.startsWith("/lahore");
-  const cityInfo = isLahore ? CITY_CONFIG.lahore : CITY_CONFIG.isb_rwp;
-
-  const whatsappLink = `${cityInfo.whatsappLink}?text=${encodeURIComponent(
-    `Hi, I want to book Capital Cleaning and Maintenance services in ${cityInfo.cityName}`,
+  const whatsappLink = `https://wa.me/${city.whatsapp}?text=${encodeURIComponent(
+    `Assalam-o-Alaikum Capital Cleaning & Maintenance, I want to book a service in ${city.name}.`,
   )}`;
 
-  const services = [
-    {
-      name: "Home Deep Cleaning",
-      slug: "home-deep-cleaning",
-    },
-    {
-      name: "Office Cleaning",
-      slug: "office-cleaning",
-    },
-    {
-      name: "Sofa Cleaning",
-      slug: "sofa-cleaning",
-    },
-    {
-      name: "Carpet Cleaning",
-      slug: "carpet-cleaning",
-    },
-    {
-      name: "Mattress Cleaning",
-      slug: "mattress-cleaning",
-    },
-    {
-      name: "Kitchen Cleaning",
-      slug: null,
-    },
-    {
-      name: "Washroom Cleaning",
-      slug: null,
-    },
-    {
-      name: "Water Tank Cleaning",
-      slug: "water-tank-cleaning",
-    },
-    {
-      name: "Solar Panel Cleaning",
-      slug: "solar-panel-cleaning",
-    },
-    {
-      name: "Painting Services",
-      slug: "painting",
-    },
-    {
-      name: "Plumbing Services",
-      slug: "plumbing",
-    },
-    {
-      name: "Electrical Services",
-      slug: "electrical",
-    },
-  ];
+  const areasText = Array.isArray(city.areas)
+    ? city.areas.join(", ")
+    : city.areas;
 
   return (
     <>
-      <Helmet>
-        <title>
-          About Capital Cleaning & Maintenance | {cityInfo.cityName}
-        </title>
-
-        <meta
-          name="description"
-          content={`Learn about Capital Cleaning & Maintenance. We provide professional cleaning and maintenance services in ${cityInfo.cityName}, including home deep cleaning, sofa, carpet, mattress, water tank, and solar panel cleaning, painting, plumbing, and electrical services.`}
-        />
-
-        <meta
-          name="keywords"
-          content={`About Capital Cleaning, cleaning company ${cityInfo.cityName}, maintenance services ${cityInfo.cityName}, sofa cleaning ${cityInfo.cityName}, carpet cleaning ${cityInfo.cityName}, home deep cleaning ${cityInfo.cityName}, painting services, plumbing services, electrical services`}
-        />
-
-        <meta name="robots" content="index, follow" />
-
-        <link
-          rel="canonical"
-          href={`https://capitalcleaning.site${location.pathname}`}
-        />
-
-        <meta
-          property="og:title"
-          content={`About Capital Cleaning & Maintenance | ${cityInfo.cityName}`}
-        />
-
-        <meta
-          property="og:description"
-          content={`Professional cleaning and maintenance services in ${cityInfo.cityName}.`}
-        />
-
-        <meta
-          property="og:url"
-          content={`https://capitalcleaning.site${location.pathname}`}
-        />
-
-        <meta property="og:type" content="website" />
-      </Helmet>
+      <SEO
+        title={`About Capital Cleaning & Maintenance | ${city.name}`}
+        description={`Learn about Capital Cleaning & Maintenance. We provide professional cleaning, geyser & AC repair, and roof waterproofing services in ${city.name}, covering ${areasText}.`}
+        keywords={`About Capital Cleaning, cleaning company ${city.name}, geyser repair ${city.name}, ac repair ${city.name}, waterproofing ${city.name}, sofa cleaning ${city.name}, home deep cleaning ${city.name}`}
+      />
 
       <div className="min-h-screen bg-[#F9FBFF] px-4 py-12">
         {/* Page Header */}
@@ -125,9 +41,9 @@ const AboutUs = () => {
           </h1>
 
           <p className="text-gray-600 mt-5 text-lg leading-relaxed">
-            Professional Cleaning & Maintenance Services in {cityInfo.cityName}.
-            We provide reliable solutions for homes, apartments, offices, and
-            commercial properties.
+            Professional Cleaning, Repair & Waterproofing Services in{" "}
+            {city.name}. We provide reliable doorstep solutions for homes,
+            apartments, offices, and commercial properties.
           </p>
         </motion.div>
 
@@ -152,80 +68,56 @@ const AboutUs = () => {
             </h2>
 
             <p className="text-gray-600 leading-relaxed">
-              Capital Cleaning & Maintenance is a premier service company
-              serving {cityInfo.cityName}. We provide professional cleaning and
-              maintenance solutions for homes, apartments, offices, and
-              commercial properties.
+              Capital Cleaning & Maintenance is a trusted residential and
+              commercial service company serving {city.name}. We deliver
+              complete cleaning, appliance repair, and property maintenance
+              solutions under one roof.
               <br />
               <br />
-              Our cleaning services include sofa cleaning, carpet cleaning,
-              mattress cleaning, kitchen cleaning, washroom cleaning, home deep
-              cleaning, office cleaning, solar panel cleaning, and water tank
-              cleaning. We use modern equipment and eco-friendly techniques to
-              ensure clean, hygienic, and comfortable spaces.
+              Our cleaning division covers home deep cleaning, office cleaning,
+              sofa cleaning, carpet cleaning, mattress cleaning, water tank
+              cleaning, and solar panel cleaning using modern equipment and
+              eco-friendly solutions.
               <br />
               <br />
-              In addition, our maintenance services offer comprehensive
-              painting, plumbing, and electrical solutions tailored for
-              residential and commercial spaces.
+              Our maintenance and repair division provides expert{" "}
+              <strong>Geyser & Heater Repair</strong>,{" "}
+              <strong>Inverter AC & Refrigerator Repair</strong>,{" "}
+              <strong>Roof & Tank Waterproofing / Heat Proofing</strong>, as
+              well as painting, plumbing, and electrical services.
               <br />
               <br />
-              {/* Dynamic Locations Text */}
-              {isLahore ? (
-                <>
-                  We proudly serve customers across major locations including
-                  DHA Lahore (Phases 1-9), Gulberg, Bahria Town, Johar Town,
-                  Model Town, Askari, Cantt, Lake City, and surrounding areas.
-                </>
-              ) : (
-                <>
-                  We proudly serve customers across major locations including
-                  DHA Islamabad, Bahria Town Rawalpindi, F & G Sectors, I-8,
-                  Gulberg Greens, Saddar, Askari, and surrounding areas.
-                </>
-              )}
+              We proudly serve customers across major locations in{" "}
+              <strong>{city.name}</strong>, including {areasText}, and
+              surrounding areas.
             </p>
           </motion.div>
 
-          {/* Services */}
+          {/* Services — Pulled directly from src/data/siteData.js */}
           <div className="mb-10">
             <h2 className="text-3xl font-bold text-[#111827] mb-5">
-              Our Cleaning & Maintenance Services
+              Our Services in {city.name}
             </h2>
 
-            <div className="grid md:grid-cols-3 gap-4">
-              {services.map((service, index) => {
-                const targetPath = isLahore
-                  ? `/lahore/service/${service.slug}`
-                  : `/service/${service.slug}`;
-
-                return service.slug ? (
-                  <Link
-                    key={index}
-                    to={targetPath}
-                    className="group bg-[#F3F6FF] p-4 rounded-xl text-gray-700 shadow-sm border border-transparent hover:border-blue-200 hover:bg-blue-50 hover:shadow-md transition-all duration-300 flex items-center justify-between gap-3"
-                  >
-                    <span className="flex items-center gap-2">
-                      <span className="text-green-600 font-bold">✔</span>
-                      <span className="group-hover:text-[#1D4ED8] group-hover:font-semibold transition">
-                        {service.name}
-                      </span>
-                    </span>
-
-                    <span className="text-[#1D4ED8] opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300">
-                      →
-                    </span>
-                  </Link>
-                ) : (
-                  <div
-                    key={index}
-                    className="bg-[#F3F6FF] p-4 rounded-xl text-gray-700 shadow-sm flex items-center gap-2"
-                  >
+            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {services.map((service) => (
+                <Link
+                  key={service.slug}
+                  to={`${basePath}/service/${service.slug}`}
+                  className="group bg-[#F3F6FF] p-4 rounded-xl text-gray-700 shadow-sm border border-transparent hover:border-blue-200 hover:bg-blue-50 hover:shadow-md transition-all duration-300 flex items-center justify-between gap-3"
+                >
+                  <span className="flex items-center gap-2">
                     <span className="text-green-600 font-bold">✔</span>
-                    <span>{service.name}</span>
-                  </div>
-                );
-              })}
+                    <span className="group-hover:text-[#1D4ED8] group-hover:font-semibold transition">
+                      {service.title}
+                    </span>
+                  </span>
+
+                  <span className="text-[#1D4ED8] opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300">
+                    →
+                  </span>
+                </Link>
+              ))}
             </div>
           </div>
 
@@ -239,9 +131,9 @@ const AboutUs = () => {
                 Our Mission
               </h3>
               <p className="text-gray-600">
-                To provide reliable, high-quality, and affordable cleaning and
-                maintenance solutions across {cityInfo.cityName}
-                while ensuring complete customer satisfaction and convenience.
+                To provide reliable, high-quality, and affordable cleaning,
+                repair, and waterproofing solutions across {city.name} while
+                ensuring complete customer satisfaction and convenience.
               </p>
             </motion.div>
 
@@ -253,9 +145,9 @@ const AboutUs = () => {
                 Our Vision
               </h3>
               <p className="text-gray-600">
-                To be the most trusted and preferred service provider in{" "}
-                {cityInfo.cityName} by delivering top-tier cleaning and
-                maintenance services with professional standards.
+                To be the most trusted and preferred home & commercial service
+                provider in {city.name} by delivering top-tier workmanship with
+                professional standards.
               </p>
             </motion.div>
           </div>
@@ -273,7 +165,7 @@ const AboutUs = () => {
               </p>
               <p className="flex items-center gap-2">
                 <span className="bg-white/20 rounded-full p-1 text-xs">✔</span>
-                Advanced Cleaning Equipment & Methods
+                Advanced Cleaning & Diagnostic Equipment
               </p>
               <p className="flex items-center gap-2">
                 <span className="bg-white/20 rounded-full p-1 text-xs">✔</span>
@@ -281,11 +173,11 @@ const AboutUs = () => {
               </p>
               <p className="flex items-center gap-2">
                 <span className="bg-white/20 rounded-full p-1 text-xs">✔</span>
-                Painting, Plumbing & Electrical Services
+                Geyser, AC Repair & Waterproofing Specialists
               </p>
               <p className="flex items-center gap-2">
                 <span className="bg-white/20 rounded-full p-1 text-xs">✔</span>
-                Full {cityInfo.cityName} Coverage
+                Full {city.name} Coverage
               </p>
               <p className="flex items-center gap-2">
                 <span className="bg-white/20 rounded-full p-1 text-xs">✔</span>
@@ -293,7 +185,7 @@ const AboutUs = () => {
               </p>
               <p className="flex items-center gap-2">
                 <span className="bg-white/20 rounded-full p-1 text-xs">✔</span>
-                Dedicated Support & Quick Response
+                Same-Day Dispatch & Quick Response
               </p>
               <p className="flex items-center gap-2">
                 <span className="bg-white/20 rounded-full p-1 text-xs">✔</span>

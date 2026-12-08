@@ -2,8 +2,9 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { trackWhatsAppConversion } from "../utils/googleAds";
-import { CITY_CONFIG } from "../config/cityConfig";
-import SEO from "../components/seo/SEO"; // Import SEO component
+import { useCityContext } from "../hooks/useCityContext";
+import { services } from "../data/siteData";
+import SEO from "../components/seo/SEO";
 
 import {
   FaHome,
@@ -15,34 +16,54 @@ import {
   FaBolt,
   FaBed,
   FaSolarPanel,
+  FaFire,
+  FaSnowflake,
+  FaShieldAlt,
 } from "react-icons/fa";
 
 import { FaRug } from "react-icons/fa6";
+
+// ✅ Slug ke mutabiq icon map (taake siteData.js clean rahe aur naye icons bhi support hon)
+const SERVICE_ICONS = {
+  "home-deep-cleaning": <FaHome />,
+  "office-cleaning": <FaBuilding />,
+  "sofa-cleaning": <FaCouch />,
+  "mattress-cleaning": <FaBed />,
+  "carpet-cleaning": <FaRug />,
+  "water-tank-cleaning": <FaWater />,
+  "solar-panel-cleaning": <FaSolarPanel />,
+  "geyser-heater-repair": <FaFire />,
+  "ac-fridge-repair": <FaSnowflake />,
+  "waterproofing-heat-proofing": <FaShieldAlt />,
+  painting: <FaPaintBrush />,
+  plumbing: <FaWrench />,
+  electrical: <FaBolt />,
+};
 
 /* =========================
       IMAGE SLIDER
 ========================= */
 
-function ImageSlider({ images, service, isLahore }) {
+function ImageSlider({ images, service, city, basePath }) {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
+    if (!images || images.length <= 1) return;
+
     const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % images.length);
     }, 2500);
 
     return () => clearInterval(interval);
-  }, [images.length]);
+  }, [images]);
 
-  const targetPath = isLahore
-    ? `/lahore/service/${service.slug}`
-    : `/service/${service.slug}`;
+  const targetPath = `${basePath}/service/${service.slug}`;
 
   return (
     <div className="relative overflow-hidden rounded-t-3xl h-44 group">
       <Link
         to={targetPath}
-        aria-label={`View ${service.title}`}
+        aria-label={`View ${service.title} in ${city.name}`}
         className="block h-full"
       >
         <motion.div
@@ -59,7 +80,7 @@ function ImageSlider({ images, service, isLahore }) {
             <div key={i} className="w-full flex-shrink-0 relative">
               <img
                 src={img}
-                alt={`${service.title} in ${isLahore ? "Lahore" : "Islamabad and Rawalpindi"}`}
+                alt={`${service.title} in ${city.name}`}
                 loading="lazy"
                 className="w-full h-44 object-cover transition-transform duration-700 group-hover:scale-105"
               />
@@ -83,116 +104,25 @@ function ImageSlider({ images, service, isLahore }) {
 function ServicesPage() {
   const location = useLocation();
 
-  // Determine active city config based on URL
-  const isLahore = location.pathname.startsWith("/lahore");
-  const cityInfo = isLahore ? CITY_CONFIG.lahore : CITY_CONFIG.isb_rwp;
+  // ✅ Universal City Context (Islamabad, Rawalpindi, Lahore, ya Twin Cities default)
+  const { city, basePath } = useCityContext();
+
+  // Check karta hai ke user dedicated /services page par hai (Home ke andar nahi)
+  const isStandaloneServicesPage = location.pathname.endsWith("/services");
 
   const whatsappLink = (serviceTitle) =>
-    `${cityInfo.whatsappLink}?text=${encodeURIComponent(
-      `Hi, I want to book ${serviceTitle} service in ${cityInfo.cityName}`,
+    `https://wa.me/${city.whatsapp}?text=${encodeURIComponent(
+      `Assalam-o-Alaikum Capital Cleaning & Maintenance, I want to book ${serviceTitle} service in ${city.name}.`,
     )}`;
-
-  const services = [
-    {
-      slug: "home-deep-cleaning",
-      title: "Home Deep Cleaning",
-      desc: `Capital Cleaning & Maintenance provides professional Home Deep Cleaning services in ${cityInfo.cityName}, offering complete cleaning solutions for kitchens, washrooms, floors, furniture, and residential properties.`,
-      icon: <FaHome />,
-      images: [
-        "/images/house-cleaning-b-final.jpg",
-        "/images/house-cleaning-a-final.jpg",
-      ],
-    },
-    {
-      slug: "office-cleaning",
-      title: "Office Cleaning",
-      desc: `Capital Cleaning & Maintenance provides professional Office Cleaning services in ${cityInfo.cityName}, creating clean, organized, and hygienic workplaces with reliable commercial cleaning solutions.`,
-      icon: <FaBuilding />,
-      images: [
-        "/images/office-cleaning-b-final.jpg",
-        "/images/office-cleaning-a-final.jpg",
-      ],
-    },
-    {
-      slug: "sofa-cleaning",
-      title: "Sofa Cleaning",
-      desc: `Capital Cleaning & Maintenance provides professional Sofa Cleaning services in ${cityInfo.cityName}, removing stains, dust, dirt, and bad odors to restore freshness and hygiene to your sofas.`,
-      icon: <FaCouch />,
-      images: ["/images/sofa-before.webp", "/images/sofa-after.webp"],
-    },
-    {
-      slug: "mattress-cleaning",
-      title: "Mattress Cleaning",
-      desc: `Capital Cleaning & Maintenance provides professional Mattress Cleaning services in ${cityInfo.cityName}, removing dust, stains, allergens, and odors for a cleaner and healthier sleeping environment.`,
-      icon: <FaBed />,
-      images: ["/images/mattress-before.webp", "/images/mattress-after.webp"],
-    },
-    {
-      slug: "carpet-cleaning",
-      title: "Carpet Cleaning",
-      desc: `Capital Cleaning & Maintenance provides professional Carpet Cleaning services in ${cityInfo.cityName}, removing deep stains, dust, allergens, and odors to make carpets fresh, clean, and hygienic.`,
-      icon: <FaRug />,
-      images: ["/images/carpet-before.webp", "/images/carpet-after.webp"],
-    },
-    {
-      slug: "water-tank-cleaning",
-      title: "Water Tank Cleaning",
-      desc: `Capital Cleaning & Maintenance provides professional Water Tank Cleaning services in ${cityInfo.cityName}, removing dirt, sludge, bacteria, and contamination from underground and overhead water tanks.`,
-      icon: <FaWater />,
-      images: [
-        "/images/water-tank-before.webp",
-        "/images/water-tank-after.webp",
-      ],
-    },
-    {
-      slug: "solar-panel-cleaning",
-      title: "Solar Panel Cleaning",
-      desc: `Capital Cleaning & Maintenance provides professional Solar Panel Cleaning services in ${cityInfo.cityName}, removing dust, dirt, bird droppings, and other buildup from residential and commercial solar panels to help maintain their performance and efficiency.`,
-      icon: <FaSolarPanel />,
-      images: [
-        "/images/solar-panel-cleaning-before.webp",
-        "/images/solar-panel-cleaning-after.webp",
-      ],
-    },
-    {
-      slug: "painting",
-      title: "Painting Services",
-      desc: `Capital Cleaning & Maintenance provides professional Painting services in ${cityInfo.cityName}, delivering quality painting solutions for homes and offices with smooth finishing and reliable workmanship.`,
-      icon: <FaPaintBrush />,
-      images: ["/images/paint-b-final.jpg", "/images/paint-a-final.jpg"],
-    },
-    {
-      slug: "plumbing",
-      title: "Plumbing Services",
-      desc: `Capital Cleaning & Maintenance provides professional Plumbing services in ${cityInfo.cityName}, including leakage repair, pipe installation, bathroom fittings, and maintenance solutions for homes and offices.`,
-      icon: <FaWrench />,
-      images: [
-        "/images/plumbring-b-final.jpg",
-        "/images/plumbring-a-final.jpg",
-      ],
-    },
-    {
-      slug: "electrical",
-      title: "Electrical Services",
-      desc: `Capital Cleaning & Maintenance provides professional Electrical services in ${cityInfo.cityName}, offering wiring, repair, installation, lighting, and maintenance solutions for homes and offices.`,
-      icon: <FaBolt />,
-      images: [
-        "/images/electrition-b-final.jpg",
-        "/images/electrition-a-final.webp",
-      ],
-    },
-  ];
 
   return (
     <>
-      {/* ONLY render SEO when the page is explicitly on /services or /lahore/services 
-          (Not when it's just rendered as a section inside Home.jsx) */}
-      {(location.pathname === "/services" ||
-        location.pathname === "/lahore/services") && (
+      {/* ONLY render SEO when the page is explicitly on /services or /:citySlug/services */}
+      {isStandaloneServicesPage && (
         <SEO
-          title={`Our Services in ${cityInfo.cityName} | Capital Cleaning & Maintenance`}
-          description={`Explore professional cleaning and maintenance services in ${cityInfo.cityName} including home deep cleaning, sofa cleaning, water tank cleaning, painting, plumbing, and electrical services.`}
-          keywords={`cleaning services ${cityInfo.cityName}, maintenance services ${cityInfo.cityName}, deep cleaning, sofa cleaning, painting, plumbing`}
+          title={`Our Services in ${city.name} | Capital Cleaning & Maintenance`}
+          description={`Explore professional cleaning, geyser & AC repair, and roof waterproofing services in ${city.name} including home deep cleaning, sofa cleaning, water tank cleaning, painting, plumbing, and electrical services.`}
+          keywords={`cleaning services ${city.name}, geyser repair ${city.name}, ac repair ${city.name}, waterproofing ${city.name}, deep cleaning, sofa cleaning, painting, plumbing`}
           url={`https://capitalcleaning.site${location.pathname}`}
         />
       )}
@@ -210,16 +140,18 @@ function ServicesPage() {
             </span>
             <h1 className="text-3xl md:text-5xl font-extrabold text-[#111827]">
               Our Professional <span className="text-blue-600">Services</span>{" "}
-              in {cityInfo.cityName}
+              in {city.name}
             </h1>
             <div className="w-24 h-1.5 bg-blue-600 mx-auto mt-6 rounded-full"></div>
           </motion.div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             {services.map((service, index) => {
-              const targetPath = isLahore
-                ? `/lahore/service/${service.slug}`
-                : `/service/${service.slug}`;
+              const targetPath = `${basePath}/service/${service.slug}`;
+              const sliderImages =
+                service.before && service.after
+                  ? [service.before, service.after]
+                  : [service.hero];
 
               return (
                 <motion.div
@@ -233,14 +165,15 @@ function ServicesPage() {
                 >
                   {/* CLICKABLE SERVICE IMAGE */}
                   <ImageSlider
-                    images={service.images}
+                    images={sliderImages}
                     service={service}
-                    isLahore={isLahore}
+                    city={city}
+                    basePath={basePath}
                   />
 
                   <div className="p-6 md:p-8 flex flex-col flex-grow text-center">
                     <div className="text-blue-600 text-4xl flex justify-center mb-4 transform group-hover:scale-110 transition-transform duration-300">
-                      {service.icon}
+                      {SERVICE_ICONS[service.slug] || <FaHome />}
                     </div>
 
                     {/* SERVICE TITLE LINK */}
@@ -283,17 +216,16 @@ function ServicesPage() {
           </div>
 
           {/* SERVICES PAGE INTERNAL LINK (Only show if rendered inside Home) */}
-          {location.pathname !== "/services" &&
-            location.pathname !== "/lahore/services" && (
-              <div className="mt-16 text-center">
-                <Link
-                  to={isLahore ? "/lahore/services" : "/services"}
-                  className="inline-flex items-center justify-center bg-white border-2 border-blue-600 text-blue-600 px-8 py-3.5 rounded-xl font-bold hover:bg-blue-600 hover:text-white hover:shadow-lg transition-all duration-300"
-                >
-                  View All Services
-                </Link>
-              </div>
-            )}
+          {!isStandaloneServicesPage && (
+            <div className="mt-16 text-center">
+              <Link
+                to={`${basePath}/services`}
+                className="inline-flex items-center justify-center bg-white border-2 border-blue-600 text-blue-600 px-8 py-3.5 rounded-xl font-bold hover:bg-blue-600 hover:text-white hover:shadow-lg transition-all duration-300"
+              >
+                View All Services
+              </Link>
+            </div>
+          )}
         </div>
       </section>
     </>

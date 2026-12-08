@@ -1,11 +1,12 @@
 import "./App.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useParams } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import FloatingActions from "./components/FloatingActions";
 import NotFound from "./pages/NotFound";
-import ScrollToTop from "./components/ScrollToTop"; // IMPORTANT FIX FOR ROUTING
+import ScrollToTop from "./components/ScrollToTop";
+import { CITIES } from "./data/siteData";
 
 // 🔥 LAZY LOADED PAGES
 const Home = lazy(() => import("./pages/Home"));
@@ -14,13 +15,27 @@ const ContactUs = lazy(() => import("./pages/ContectUs"));
 const AboutUs = lazy(() => import("./pages/AboutUs"));
 const ServiceDetail = lazy(() => import("./pages/ServiceDetail"));
 
+// ✅ CityGuard: Check karta hai ke URL wala shehar CITIES object mein mojood hai ya nahi
+// Agar koi ghalat URL open kare (e.g., /random-url) to seedha 404 NotFound dikhayega
+function CityGuard({ children }) {
+  const { citySlug } = useParams();
+  const normalizedSlug = citySlug?.toLowerCase();
+
+  const isValidCity =
+    normalizedSlug &&
+    normalizedSlug !== "default" &&
+    Object.prototype.hasOwnProperty.call(CITIES, normalizedSlug);
+
+  if (!isValidCity) {
+    return <NotFound />;
+  }
+
+  return children;
+}
+
 function App() {
   return (
     <>
-      {/* 
-        ScrollToTop ensures that when a user clicks a link (like a service), 
-        the new page starts from the top, rather than staying scrolled down.
-      */}
       <ScrollToTop />
 
       <Navbar />
@@ -34,21 +49,55 @@ function App() {
         }
       >
         <div className="pt-16 md:pt-20 min-h-screen">
-          {/* pt-16/20 is added to match the fixed Navbar height so content doesn't hide behind it */}
           <Routes>
-            {/* Main Routes (Islamabad / Rawalpindi) */}
+            {/* 1. Purane Main Routes (Purani Google SEO ranking bachane ke liye) */}
             <Route path="/" element={<Home />} />
             <Route path="/service/:slug" element={<ServiceDetail />} />
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/contact" element={<ContactUs />} />
             <Route path="/about" element={<AboutUs />} />
 
-            {/* Dedicated Lahore Routes */}
-            <Route path="/lahore" element={<Home />} />
-            <Route path="/lahore/service/:slug" element={<ServiceDetail />} />
-            <Route path="/lahore/services" element={<ServicesPage />} />
-            <Route path="/lahore/contact" element={<ContactUs />} />
-            <Route path="/lahore/about" element={<AboutUs />} />
+            {/* 2. Universal Dynamic City Routes (Islamabad, Rawalpindi, Lahore + Future Cities) */}
+            <Route
+              path="/:citySlug"
+              element={
+                <CityGuard>
+                  <Home />
+                </CityGuard>
+              }
+            />
+            <Route
+              path="/:citySlug/service/:slug"
+              element={
+                <CityGuard>
+                  <ServiceDetail />
+                </CityGuard>
+              }
+            />
+            <Route
+              path="/:citySlug/services"
+              element={
+                <CityGuard>
+                  <ServicesPage />
+                </CityGuard>
+              }
+            />
+            <Route
+              path="/:citySlug/contact"
+              element={
+                <CityGuard>
+                  <ContactUs />
+                </CityGuard>
+              }
+            />
+            <Route
+              path="/:citySlug/about"
+              element={
+                <CityGuard>
+                  <AboutUs />
+                </CityGuard>
+              }
+            />
 
             {/* Fallback 404 Route */}
             <Route path="*" element={<NotFound />} />

@@ -1,45 +1,27 @@
-import React, { useMemo } from "react";
+import React from "react";
 import Hero from "../components/Hero";
 import ServicesPage from "./ServicesPage";
 import Testimonials from "../components/Testimonials";
 import SEO from "../components/seo/SEO";
 import { Link, useLocation } from "react-router-dom";
-import { CITY_CONFIG } from "../config/cityConfig";
+import { useCityContext } from "../hooks/useCityContext";
+import { services, CITY_LIST } from "../data/siteData";
 
 function Home() {
   const location = useLocation();
 
-  // Active City Config load karein
-  const isLahore = location.pathname.startsWith("/lahore");
-  const cityInfo = isLahore ? CITY_CONFIG.lahore : CITY_CONFIG.isb_rwp;
+  // ✅ Universal City Context (Islamabad, Rawalpindi, Lahore, ya Twin Cities default)
+  const { city, basePath } = useCityContext();
 
-  const services = useMemo(
-    () => [
-      { title: "Home Deep Cleaning", slug: "home-deep-cleaning" },
-      { title: "Office Cleaning", slug: "office-cleaning" },
-      { title: "Sofa Cleaning", slug: "sofa-cleaning" },
-      { title: "Carpet Cleaning", slug: "carpet-cleaning" },
-      { title: "Mattress Cleaning", slug: "mattress-cleaning" },
-      { title: "Water Tank Cleaning", slug: "water-tank-cleaning" },
-      { title: "Solar Panel Cleaning", slug: "solar-panel-cleaning" },
-      { title: "Painting Services", slug: "painting" },
-      { title: "Plumbing Services", slug: "plumbing" },
-      { title: "Electrical Services", slug: "electrical" },
-    ],
-    [],
-  );
-
-  // Helper function for dynamic routing
-  const getServicePath = (slug) => {
-    return isLahore ? `/lahore/service/${slug}` : `/service/${slug}`;
-  };
+  // ✅ Dynamic service path generator
+  const getServicePath = (slug) => `${basePath}/service/${slug}`;
 
   return (
     <>
       <SEO
-        title={`Cleaning & Maintenance Services in ${cityInfo.cityName} | Capital Cleaning`}
-        description={`Capital Cleaning & Maintenance provides professional cleaning and maintenance services in ${cityInfo.cityName}, including deep cleaning, sofa cleaning, carpet cleaning, mattress cleaning, water tank cleaning, solar panel cleaning, painting, plumbing, and electrical services.`}
-        keywords={`cleaning services ${cityInfo.cityName}, cleaning and maintenance services ${cityInfo.cityName}, home deep cleaning ${cityInfo.cityName}, office cleaning ${cityInfo.cityName}, sofa cleaning ${cityInfo.cityName}, carpet cleaning ${cityInfo.cityName}, mattress cleaning ${cityInfo.cityName}, water tank cleaning ${cityInfo.cityName}, solar panel cleaning ${cityInfo.cityName}, painting services, plumbing services, electrical services`}
+        title={`Cleaning, Geyser/AC Repair & Waterproofing in ${city.name} | Capital Cleaning & Maintenance`}
+        description={city.seoDescription}
+        keywords={`cleaning services ${city.name}, geyser repair ${city.name}, ac repair ${city.name}, roof waterproofing ${city.name}, home deep cleaning ${city.name}, sofa cleaning ${city.name}, water tank cleaning ${city.name}, solar panel cleaning ${city.name}`}
         url={`https://capitalcleaning.site${location.pathname}`}
       />
 
@@ -53,17 +35,37 @@ function Home() {
       <section className="bg-blue-50 px-4 py-10">
         <div className="mx-auto max-w-6xl">
           <h2 className="mb-6 text-center text-2xl font-bold text-gray-900 md:text-3xl">
-            Our Professional Services in {cityInfo.cityName}
+            Our Professional Services in {city.name}
           </h2>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             {services.map((service) => (
               <Link
                 key={service.slug}
                 to={getServicePath(service.slug)}
-                className="rounded-lg bg-white px-4 py-3 text-center text-sm font-medium text-blue-700 shadow-sm transition hover:bg-blue-700 hover:text-white"
+                className="rounded-lg bg-white px-4 py-3 text-center text-sm font-medium text-blue-700 shadow-sm transition hover:bg-blue-700 hover:text-white flex items-center justify-center"
               >
                 {service.title}
+              </Link>
+            ))}
+          </div>
+
+          {/* ✅ City Hub Quick Links (SEO Internal Linking across cities) */}
+          <div className="mt-8 pt-6 border-t border-blue-200/60 flex flex-wrap items-center justify-center gap-3 text-sm">
+            <span className="font-semibold text-gray-700">
+              Select Your City:
+            </span>
+            {CITY_LIST.map((targetCity) => (
+              <Link
+                key={targetCity.slug}
+                to={`/${targetCity.slug}`}
+                className={`px-4 py-1.5 rounded-full font-semibold transition ${
+                  city.slug === targetCity.slug
+                    ? "bg-blue-700 text-white shadow-sm"
+                    : "bg-white text-blue-700 border border-blue-200 hover:bg-blue-600 hover:text-white"
+                }`}
+              >
+                {targetCity.name}
               </Link>
             ))}
           </div>
