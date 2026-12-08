@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
 import { useCityContext } from "../../hooks/useCityContext";
@@ -5,6 +6,15 @@ import { useCityContext } from "../../hooks/useCityContext";
 export default function SEO({ title, description, keywords, url, image }) {
   const location = useLocation();
   const { city } = useCityContext();
+
+  // Dynamic fallback from siteData.js (city.seoTitle & city.seoDescription)
+  const finalTitle =
+    title || city.seoTitle || `Capital Cleaning & Maintenance | ${city.name}`;
+
+  const finalDescription =
+    description ||
+    city.seoDescription ||
+    `Professional cleaning, geyser & AC repair, and roof waterproofing services in ${city.name}.`;
 
   // Base URL matching .htaccess (https://www.capitalcleaning.site)
   const baseUrl = "https://www.capitalcleaning.site";
@@ -16,6 +26,15 @@ export default function SEO({ title, description, keywords, url, image }) {
     ? url.replace("https://capitalcleaning.site", baseUrl)
     : `${baseUrl}${cleanPath}`;
 
+  // Force browser tab title and meta description to update immediately on every route/city change
+  useEffect(() => {
+    document.title = finalTitle;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.setAttribute("content", finalDescription);
+    }
+  }, [finalTitle, finalDescription, location.pathname]);
+
   // Normalize image path to full URL with new HD logo-icon fallback
   const ogImage = image
     ? image.startsWith("http")
@@ -23,7 +42,6 @@ export default function SEO({ title, description, keywords, url, image }) {
       : `${baseUrl}${image}`
     : `${baseUrl}/images/logo-icon.png`;
 
-  // Dynamic Schema areaServed based on active city
   // Dynamic Schema areaServed based on active city
   const schemaAreaServed =
     city.slug === "islamabad"
@@ -37,6 +55,8 @@ export default function SEO({ title, description, keywords, url, image }) {
             : [
                 { "@type": "City", name: "Islamabad" },
                 { "@type": "City", name: "Rawalpindi" },
+                { "@type": "City", name: "Lahore" },
+                { "@type": "City", name: "Sargodha" },
               ];
 
   // Dynamic Schema Address Locality & Region
@@ -60,14 +80,14 @@ export default function SEO({ title, description, keywords, url, image }) {
   const formattedPhone = `+${city.whatsapp}`;
 
   // Extract clean service name from SEO title
-  const serviceName = title?.split(" | ")[0] || title;
+  const serviceName = finalTitle?.split(" | ")[0] || finalTitle;
 
   const schema = {
     "@context": "https://schema.org",
     "@type": "Service",
     "@id": `${canonicalUrl}#service`,
     name: serviceName,
-    description: description,
+    description: finalDescription,
     url: canonicalUrl,
     image: ogImage,
     serviceType: serviceName,
@@ -112,13 +132,13 @@ export default function SEO({ title, description, keywords, url, image }) {
   };
 
   return (
-    <Helmet>
+    <Helmet key={canonicalUrl}>
       {/* =========================
           BASIC SEO
       ========================== */}
-      <title>{title}</title>
+      <title>{finalTitle}</title>
       <meta name="author" content="Capital Cleaning & Maintenance" />
-      <meta name="description" content={description} />
+      <meta name="description" content={finalDescription} />
       {keywords && <meta name="keywords" content={keywords} />}
       <meta
         name="robots"
@@ -137,8 +157,8 @@ export default function SEO({ title, description, keywords, url, image }) {
           OPEN GRAPH
       ========================== */}
       <meta property="og:type" content="website" />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
+      <meta property="og:title" content={finalTitle} />
+      <meta property="og:description" content={finalDescription} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:image" content={ogImage} />
       <meta
@@ -151,8 +171,8 @@ export default function SEO({ title, description, keywords, url, image }) {
           TWITTER / X
       ========================== */}
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={title} />
-      <meta name="twitter:description" content={description} />
+      <meta name="twitter:title" content={finalTitle} />
+      <meta name="twitter:description" content={finalDescription} />
       <meta name="twitter:image" content={ogImage} />
       <meta
         name="twitter:image:alt"
