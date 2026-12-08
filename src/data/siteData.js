@@ -1,12 +1,11 @@
 // ==========================================
 // 1. UNIVERSAL CITIES DATA
-// (Future mein naya shehar add karne ke liye sirf 1 object barhayein)
 // ==========================================
 export const CITIES = {
   default: {
     slug: "",
-    name: "Islamabad & Rawalpindi",
-    shortName: "Twin Cities",
+    name: "Pakistan (Islamabad, Rawalpindi, Lahore & Sargodha)",
+    shortName: "All Cities",
     phone: "0313-7332085",
     whatsapp: "923137332085",
     email: "info@capitalcleaning.site",
@@ -27,8 +26,9 @@ export const CITIES = {
       "B-17",
       "Chaklala Scheme III",
     ],
+    seoTitle: "Capital Cleaning & Maintenance | Professional Services Pakistan",
     seoDescription:
-      "Capital Cleaning & Maintenance offers professional home deep cleaning, geyser & AC repair, and roof waterproofing across Islamabad and Rawalpindi.",
+      "Book trusted home deep cleaning, sofa & tank cleaning, geyser & AC repair, and roof waterproofing in Islamabad, Rawalpindi, Lahore & Sargodha. Call 0313-7332085.",
   },
 
   islamabad: {
@@ -56,8 +56,10 @@ export const CITIES = {
       "G-13",
       "G-15",
     ],
+    seoTitle:
+      "Home Deep Cleaning, Geyser & AC Repair in Islamabad | Capital Cleaning",
     seoDescription:
-      "Trusted home deep cleaning, sofa & tank cleaning, geyser & AC repair, and roof waterproofing in all CDA sectors and housing societies of Islamabad.",
+      "Trusted home deep cleaning, sofa & tank cleaning, geyser & AC repair, and roof waterproofing in all CDA sectors and housing societies of Islamabad. Call 0313-7332085.",
   },
 
   rawalpindi: {
@@ -79,16 +81,18 @@ export const CITIES = {
       "Adiala Road",
       "Peshawar Road",
     ],
+    seoTitle:
+      "Home Deep Cleaning, Geyser & AC Repair in Rawalpindi | Capital Cleaning",
     seoDescription:
-      "Same-day cleaning, geyser & AC repair, and roof waterproofing services in Bahria Town, DHA, Chaklala, and across Rawalpindi.",
+      "Same-day cleaning, geyser & AC repair, and roof waterproofing services in Bahria Town, DHA, Chaklala, and across Rawalpindi. Call 0313-7332085.",
   },
 
   lahore: {
     slug: "lahore",
     name: "Lahore",
     shortName: "Lahore",
-    phone: "03137332085",
-    whatsapp: "92313733085",
+    phone: "0313-7332085",
+    whatsapp: "923137332085",
     email: "info@capitalcleaning.site",
     address: "Lahore Operations Hub, DHA & Gulberg, Lahore",
     areas: [
@@ -103,9 +107,12 @@ export const CITIES = {
       "Wapda Town",
       "Faisal Town",
     ],
+    seoTitle:
+      "Home Deep Cleaning, Geyser & AC Repair in Lahore | Capital Cleaning",
     seoDescription:
-      "Professional residential & commercial cleaning and maintenance services in DHA, Gulberg, Bahria Town, and all major areas of Lahore.",
+      "Professional residential & commercial cleaning, geyser & AC repair, and roof waterproofing services in DHA, Gulberg, Bahria Town, and across Lahore.",
   },
+
   sargodha: {
     slug: "sargodha",
     name: "Sargodha",
@@ -127,22 +134,11 @@ export const CITIES = {
       "Model Town",
       "Faisalabad Road",
     ],
+    seoTitle:
+      "Home Deep Cleaning, Geyser & AC Repair in Sargodha | Capital Cleaning",
     seoDescription:
       "Professional home deep cleaning, sofa & water tank cleaning, geyser & AC repair, and roof waterproofing services across Satellite Town, University Road, Cantt, and all areas of Sargodha.",
   },
-  /* 🚀 FUTURE CITY TEMPLATE (Jab Sargodha ya Multan add karna ho to uncomment karein):
-  ,sargodha: {
-    slug: "sargodha",
-    name: "Sargodha",
-    shortName: "Sargodha",
-    phone: "0313-7332085",
-    whatsapp: "923137332085",
-    email: "info@capitalcleaning.site",
-    address: "Sargodha Branch",
-    areas: ["Satellite Town", "University Road", "Cantt", "Khushab Road", "PAF Road"],
-    seoDescription: "Professional cleaning, geyser & AC repair, and waterproofing services in Sargodha."
-  }
-  */
 };
 
 export const CITY_LIST = [
@@ -276,7 +272,7 @@ export const services = [
     ],
   },
 
-  // 🔥 NAYI SERVICES (Images public/images/ mein inhi naamon se rakhein)
+  // 🔥 NAYI SERVICES
   {
     slug: "geyser-heater-repair",
     category: "Appliance Repair",

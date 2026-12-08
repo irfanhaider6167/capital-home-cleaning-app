@@ -3,27 +3,26 @@ import Hero from "../components/Hero";
 import ServicesPage from "./ServicesPage";
 import Testimonials from "../components/Testimonials";
 import SEO from "../components/seo/SEO";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useCityContext } from "../hooks/useCityContext";
 import { services, CITY_LIST } from "../data/siteData";
 
 function Home() {
-  const location = useLocation();
-
-  // ✅ Universal City Context (Islamabad, Rawalpindi, Lahore, ya Twin Cities default)
+  // ✅ Universal City Context (Default Pakistan, Islamabad, Rawalpindi, Lahore, Sargodha)
   const { city, basePath } = useCityContext();
 
   // ✅ Dynamic service path generator
   const getServicePath = (slug) => `${basePath}/service/${slug}`;
 
+  const seoKeywords =
+    city.slug === ""
+      ? "Capital Cleaning & Maintenance, home deep cleaning Pakistan, sofa cleaning Islamabad, geyser repair Rawalpindi, AC repair Lahore, roof waterproofing Sargodha"
+      : `cleaning services ${city.name}, geyser repair ${city.name}, ac repair ${city.name}, roof waterproofing ${city.name}, home deep cleaning ${city.name}, sofa cleaning ${city.name}, water tank cleaning ${city.name}, solar panel cleaning ${city.name}`;
+
   return (
     <>
-      <SEO
-        title={`Cleaning, Geyser/AC Repair & Waterproofing in ${city.name} | Capital Cleaning & Maintenance`}
-        description={city.seoDescription}
-        keywords={`cleaning services ${city.name}, geyser repair ${city.name}, ac repair ${city.name}, roof waterproofing ${city.name}, home deep cleaning ${city.name}, sofa cleaning ${city.name}, water tank cleaning ${city.name}, solar panel cleaning ${city.name}`}
-        url={`https://capitalcleaning.site${location.pathname}`}
-      />
+      {/* ✅ Automatically pulls city.seoTitle & city.seoDescription from siteData.js */}
+      <SEO keywords={seoKeywords} />
 
       {/* Hero Section */}
       <Hero />
