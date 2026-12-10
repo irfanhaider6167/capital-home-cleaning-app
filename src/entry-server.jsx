@@ -1,6 +1,6 @@
 import React from "react";
 import { renderToString } from "react-dom/server";
-import { StaticRouter } from "react-router-dom/server";
+import { StaticRouter } from "react-router-dom";
 import * as HelmetAsync from "react-helmet-async";
 import App from "./App.jsx";
 import { CITIES, services } from "./data/siteData.js";
