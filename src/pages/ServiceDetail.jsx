@@ -7,19 +7,20 @@ import {
   FaPhoneAlt,
 } from "react-icons/fa";
 import { useParams, Link, useLocation } from "react-router-dom";
-import { services, CITY_LIST } from "../data/siteData.js";
+import { services, CITY_LIST, getServiceFaqs } from "../data/siteData.js";
 import {
   trackWhatsAppConversion,
   trackCallConversion,
 } from "../utils/googleAds";
 import SEO from "../components/seo/SEO";
+import ServiceFAQ from "../components/ServiceFAQ";
 import { useCityContext } from "../hooks/useCityContext";
 
 function ServiceDetail() {
   const { slug } = useParams();
   const location = useLocation();
 
-  // ✅ Universal City Context (Islamabad, Rawalpindi, Lahore, ya Twin Cities default)
+  // ✅ Universal City Context (Islamabad, Rawalpindi, Lahore, Sargodha, ya default)
   const { city, basePath } = useCityContext();
 
   const service = services.find((item) => item.slug === slug);
@@ -42,6 +43,9 @@ function ServiceDetail() {
       </div>
     );
   }
+
+  // ✅ Single source of truth for both JSON-LD FAQPage Schema and visible UI
+  const serviceFaqs = getServiceFaqs(service, city);
 
   const cleaningSlugs = [
     "home-deep-cleaning",
@@ -74,8 +78,9 @@ function ServiceDetail() {
         title={`${service.title} in ${city.name} | Capital Cleaning & Maintenance`}
         description={`Best ${service.title} services in ${city.name} (${areasText}). Fast response, verified staff & affordable pricing.`}
         keywords={`${service.title} ${city.name}, professional ${service.title.toLowerCase()} ${city.name}, ${service.title.toLowerCase()} near me`}
-        url={`https://capitalcleaning.site${location.pathname}`}
-        image={`https://capitalcleaning.site${service.hero}`}
+        url={`https://www.capitalcleaning.site${location.pathname}`}
+        image={`https://www.capitalcleaning.site${service.hero}`}
+        faqs={serviceFaqs}
       />
 
       <section className="bg-[#F9FBFF] min-h-screen py-10 md:py-16">
@@ -213,6 +218,9 @@ function ServiceDetail() {
               </div>
             </div>
           )}
+
+          {/* ✅ VISIBLE FAQ ACCORDION (100% Synced with JSON-LD Schema) */}
+          <ServiceFAQ faqs={serviceFaqs} service={service} city={city} />
 
           {/* DYNAMIC CTA BANNER */}
           <div className="mt-16 md:mt-24 bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl md:rounded-3xl p-8 md:p-12 text-center text-white shadow-xl">
