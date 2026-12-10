@@ -1,23 +1,27 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import App from "./App.jsx";
 
-// ==========================================
-// REACT APPLICATION ENTRY POINT
-// ==========================================
-// 1. StrictMode: Highlights potential problems in an application
-// 2. HelmetProvider: Manages dynamic SEO meta tags across pages
-// 3. BrowserRouter: Enables client-side routing
-// ==========================================
+const container = document.getElementById("root");
 
-createRoot(document.getElementById("root")).render(
+const app = (
   <StrictMode>
     <HelmetProvider>
       <BrowserRouter>
         <App />
       </BrowserRouter>
     </HelmetProvider>
-  </StrictMode>,
+  </StrictMode>
 );
+
+const hasPrerenderedHtml =
+  container.innerHTML.trim() !== "" &&
+  container.innerHTML.trim() !== "<!--app-html-->";
+
+if (hasPrerenderedHtml) {
+  hydrateRoot(container, app);
+} else {
+  createRoot(container).render(app);
+}

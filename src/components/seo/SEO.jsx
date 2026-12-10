@@ -1,10 +1,62 @@
 import { useEffect } from "react";
 import { Helmet } from "react-helmet-async";
-import { useLocation } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { useCityContext } from "../../hooks/useCityContext";
+import { services } from "../../data/siteData";
 
-export default function SEO({ title, description, keywords, url, image }) {
+function buildDefaultFaqs(city, currentService, formattedPhone) {
+  const cityLabel =
+    city.slug === ""
+      ? "Islamabad, Rawalpindi, Lahore, and Sargodha"
+      : city.name;
+
+  const topAreas = Array.isArray(city.areas)
+    ? city.areas.slice(0, 5).join(", ")
+    : cityLabel;
+
+  if (currentService) {
+    return [
+      {
+        question: `How much does ${currentService.title} cost in ${cityLabel}?`,
+        answer: `${currentService.title} charges in ${cityLabel} depend on property size, condition, and scope of work. Call or WhatsApp Capital Cleaning & Maintenance at ${formattedPhone} (${city.phone}) for an instant free quote.`,
+      },
+      {
+        question: `Do you offer same-day ${currentService.title} in ${cityLabel}?`,
+        answer: `Yes, our technicians provide same-day and scheduled doorstep ${currentService.title} across ${topAreas}, and all nearby sectors in ${cityLabel}.`,
+      },
+      {
+        question: `What is included in your ${currentService.title} service?`,
+        answer: `Our ${currentService.title} service covers ${currentService.features.join(", ")} using professional equipment and safe materials.`,
+      },
+    ];
+  }
+
+  return [
+    {
+      question: `What cleaning and maintenance services do you offer in ${cityLabel}?`,
+      answer: `Capital Cleaning & Maintenance provides home deep cleaning, office cleaning, sofa, carpet & mattress cleaning, underground & overhead water tank cleaning, solar panel cleaning, geyser & heater repair, AC & refrigerator repair, roof waterproofing, painting, plumbing, and electrical services in ${cityLabel}.`,
+    },
+    {
+      question: `How can I book a service with Capital Cleaning & Maintenance in ${cityLabel}?`,
+      answer: `You can book online at www.capitalcleaning.site or call/WhatsApp us at ${city.phone} (${formattedPhone}) between 8:00 AM and 10:00 PM, 7 days a week.`,
+    },
+    {
+      question: `Which areas do you serve in ${cityLabel}?`,
+      answer: `We provide doorstep service across ${topAreas}, and surrounding residential and commercial areas in ${cityLabel}.`,
+    },
+  ];
+}
+
+export default function SEO({
+  title,
+  description,
+  keywords,
+  url,
+  image,
+  faqs = null,
+}) {
   const location = useLocation();
+  const { slug } = useParams();
   const { city } = useCityContext();
 
   // Dynamic fallback from siteData.js (city.seoTitle & city.seoDescription)
@@ -42,8 +94,13 @@ export default function SEO({ title, description, keywords, url, image }) {
       : `${baseUrl}${image}`
     : `${baseUrl}/images/logo-icon.png`;
 
-  // Dynamic Schema areaServed based on active city
-  const schemaAreaServed =
+  // Detect active service if on /service/:slug or /:citySlug/service/:slug
+  const currentService = slug
+    ? services.find((item) => item.slug === slug) || null
+    : null;
+
+  // Dynamic Schema areaServed (Cities + Specific Sectors/Areas for AI Local Search)
+  const baseCities =
     city.slug === "islamabad"
       ? [{ "@type": "City", name: "Islamabad" }]
       : city.slug === "rawalpindi"
@@ -58,6 +115,16 @@ export default function SEO({ title, description, keywords, url, image }) {
                 { "@type": "City", name: "Lahore" },
                 { "@type": "City", name: "Sargodha" },
               ];
+
+  const sectorPlaces =
+    city.slug && Array.isArray(city.areas)
+      ? city.areas.map((area) => ({
+          "@type": "Place",
+          name: `${area}, ${city.name}`,
+        }))
+      : [];
+
+  const schemaAreaServed = [...baseCities, ...sectorPlaces];
 
   // Dynamic Schema Address Locality & Region
   const addressLocality =
@@ -82,53 +149,106 @@ export default function SEO({ title, description, keywords, url, image }) {
   // Extract clean service name from SEO title
   const serviceName = finalTitle?.split(" | ")[0] || finalTitle;
 
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    "@id": `${canonicalUrl}#service`,
-    name: serviceName,
-    description: finalDescription,
-    url: canonicalUrl,
-    image: ogImage,
-    serviceType: serviceName,
-    areaServed: schemaAreaServed,
-    provider: {
-      "@type": "LocalBusiness",
-      "@id": `${baseUrl}/#business`,
-      name: "Capital Cleaning & Maintenance",
-      image: `${baseUrl}/images/logo-icon.png`,
-      logo: {
-        "@type": "ImageObject",
-        url: `${baseUrl}/images/logo-icon.png`,
-      },
-      url: baseUrl,
-      telephone: formattedPhone,
-      priceRange: "PKR",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: city.address,
-        addressLocality: addressLocality,
-        addressRegion: addressRegion,
-        addressCountry: "PK",
-      },
-      areaServed: schemaAreaServed,
-      openingHoursSpecification: [
-        {
-          "@type": "OpeningHoursSpecification",
-          dayOfWeek: [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
-            "Sunday",
-          ],
-          opens: "08:00",
-          closes: "22:00",
-        },
-      ],
+  // 1. LocalBusiness Schema
+  const localBusinessSchema = {
+    "@type": ["LocalBusiness", "HomeAndConstructionBusiness"],
+    "@id": `${baseUrl}/#business`,
+    name: "Capital Cleaning & Maintenance",
+    image: `${baseUrl}/images/logo-icon.png`,
+    logo: {
+      "@type": "ImageObject",
+      url: `${baseUrl}/images/logo-icon.png`,
     },
+    url: baseUrl,
+    telephone: formattedPhone,
+    email: city.email || "info@capitalcleaning.site",
+    priceRange: "PKR",
+    founder: {
+      "@type": "Person",
+      name: "Irfan Haider",
+    },
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: city.address,
+      addressLocality: addressLocality,
+      addressRegion: addressRegion,
+      addressCountry: "PK",
+    },
+    areaServed: schemaAreaServed,
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+          "Sunday",
+        ],
+        opens: "08:00",
+        closes: "22:00",
+      },
+    ],
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Cleaning, Appliance Repair & Maintenance Services",
+      itemListElement: services.map((item) => ({
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: item.title,
+          url: `${baseUrl}${city.slug ? `/${city.slug}` : ""}/service/${item.slug}`,
+        },
+      })),
+    },
+  };
+
+  // 2. Service Schema (Only emitted on Service Detail pages)
+  const serviceSchema = currentService
+    ? {
+        "@type": "Service",
+        "@id": `${canonicalUrl}#service`,
+        name: serviceName,
+        description: finalDescription,
+        url: canonicalUrl,
+        image: ogImage,
+        serviceType: currentService.title,
+        category: currentService.category,
+        areaServed: schemaAreaServed,
+        provider: {
+          "@id": `${baseUrl}/#business`,
+        },
+      }
+    : null;
+
+  // 3. FAQPage Schema (Custom faqs prop OR dynamic city/service FAQs)
+  const activeFaqs =
+    Array.isArray(faqs) && faqs.length > 0
+      ? faqs
+      : buildDefaultFaqs(city, currentService, formattedPhone);
+
+  const faqSchema = {
+    "@type": "FAQPage",
+    "@id": `${canonicalUrl}#faq`,
+    mainEntity: activeFaqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
+  };
+
+  const schemaGraph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      localBusinessSchema,
+      ...(serviceSchema ? [serviceSchema] : []),
+      faqSchema,
+    ],
   };
 
   return (
@@ -180,9 +300,9 @@ export default function SEO({ title, description, keywords, url, image }) {
       />
 
       {/* =========================
-          SERVICE SCHEMA (JSON-LD)
+          STRUCTURED DATA (@graph)
       ========================== */}
-      <script type="application/ld+json">{JSON.stringify(schema)}</script>
+      <script type="application/ld+json">{JSON.stringify(schemaGraph)}</script>
     </Helmet>
   );
 }
