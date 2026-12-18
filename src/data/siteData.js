@@ -26,9 +26,9 @@ export const CITIES = {
       "B-17",
       "Chaklala Scheme III",
     ],
-    seoTitle: "Capital Cleaning & Maintenance | Professional Services Pakistan",
+    seoTitle: "Cleaning Services Islamabad & Rawalpindi | Capital Cleaning",
     seoDescription:
-      "Book trusted home deep cleaning, sofa & tank cleaning, geyser & AC repair, and roof waterproofing in Islamabad, Rawalpindi, Lahore & Sargodha. Call 0313-7332085.",
+      "Home deep cleaning, water tanks, carpets, sofas & solar panels in Islamabad, Rawalpindi, Lahore & Sargodha. Same-day booking—call 0313-7332085.",
   },
 
   islamabad: {
@@ -57,9 +57,9 @@ export const CITIES = {
       "G-15",
     ],
     seoTitle:
-      "Home Deep Cleaning, Geyser & AC Repair in Islamabad | Capital Cleaning",
+      "Cleaning Services in Islamabad | Water Tank, Sofa & Deep Cleaning",
     seoDescription:
-      "Trusted home deep cleaning, sofa & tank cleaning, geyser & AC repair, and roof waterproofing in all CDA sectors and housing societies of Islamabad. Call 0313-7332085.",
+      "Same-day home deep cleaning, water tank, carpet, sofa & geyser repair across all CDA sectors of Islamabad. Call/WhatsApp 0313-7332085 from G-11.",
   },
 
   rawalpindi: {
@@ -84,7 +84,7 @@ export const CITIES = {
     seoTitle:
       "Home Deep Cleaning, Geyser & AC Repair in Rawalpindi | Capital Cleaning",
     seoDescription:
-      "Same-day cleaning, geyser & AC repair, and roof waterproofing services in Bahria Town, DHA, Chaklala, and across Rawalpindi. Call 0313-7332085.",
+      "Same-day cleaning, water tank, geyser & AC repair, and roof waterproofing services in Bahria Town, DHA, Chaklala, and across Rawalpindi. Call 0313-7332085.",
   },
 
   lahore: {
@@ -110,7 +110,7 @@ export const CITIES = {
     seoTitle:
       "Home Deep Cleaning, Geyser & AC Repair in Lahore | Capital Cleaning",
     seoDescription:
-      "Professional residential & commercial cleaning, geyser & AC repair, and roof waterproofing services in DHA, Gulberg, Bahria Town, and across Lahore.",
+      "Professional residential & commercial cleaning, mattress & tank cleaning, geyser & AC repair in DHA, Gulberg, Bahria Town & across Lahore.",
   },
 
   sargodha: {
@@ -275,6 +275,9 @@ export const services = [
     slug: "carpet-cleaning",
     category: "Cleaning",
     title: "Carpet Cleaning",
+    seoTitle: "Carpet Cleaning {city} | Deep Stain Removal | Capital Cleaning",
+    seoDescription:
+      "Steam & shampoo carpet cleaning in {city}. Deep stain, allergen & odor removal with fast drying—call/WhatsApp {phone}.",
     desc: "Capital Cleaning & Maintenance provides professional Carpet Cleaning services for homes, offices, and commercial properties. We remove deep stains, dust, allergens, and odors to restore freshness and cleanliness.",
     hero: "/images/carpet-after.webp",
     before: "/images/carpet-before.webp",
@@ -316,6 +319,9 @@ export const services = [
     slug: "mattress-cleaning",
     category: "Cleaning",
     title: "Mattress Cleaning",
+    seoTitle: "Mattress Cleaning {city} | Dust Mite Removal | Capital Cleaning",
+    seoDescription:
+      "Deep mattress cleaning & sanitization in {city}. Removes dust mites, allergens & odors with fast drying—call/WhatsApp {phone}.",
     desc: "Capital Cleaning & Maintenance provides professional Mattress Cleaning services to remove stains, dust, odors, and allergens. Our cleaning process helps create a fresh, hygienic, and healthier sleeping environment.",
     hero: "/images/mattress-after.webp",
     before: "/images/mattress-before.webp",
@@ -355,6 +361,10 @@ export const services = [
     slug: "water-tank-cleaning",
     category: "Cleaning",
     title: "Water Tank Cleaning",
+    seoTitle:
+      "Water Tank Cleaning {city} | Same-Day Service | Capital Cleaning",
+    seoDescription:
+      "Hygienic underground & overhead water tank cleaning in {city}. Sludge removal & antibacterial sanitization—call/WhatsApp {phone}.",
     desc: "Capital Cleaning & Maintenance provides professional Water Tank Cleaning services for underground and overhead water tanks. We remove dirt, sludge, bacteria, and contamination to ensure safe and hygienic water storage.",
     hero: "/images/water-tank-after.webp",
     before: "/images/water-tank-before.webp",

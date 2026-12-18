@@ -71,11 +71,13 @@ export default function SEO({
   // Base URL matching .htaccess (https://www.capitalcleaning.site)
   const baseUrl = "https://www.capitalcleaning.site";
   const cleanPath =
-    location.pathname === "/" ? "/" : location.pathname.replace(/\/+$/, "");
+    location.pathname === "/"
+      ? "/"
+      : `${location.pathname.replace(/\/+$/, "")}/`;
 
-  // Use provided URL (normalized to www) or auto-build from current route
+  // Use provided URL (normalized to www + trailing slash) or auto-build from current route
   const canonicalUrl = url
-    ? url.replace("https://capitalcleaning.site", baseUrl)
+    ? `${url.replace("https://capitalcleaning.site", baseUrl).replace(/\/+$/, "")}/`
     : `${baseUrl}${cleanPath}`;
 
   // Force browser tab title and meta description to update immediately on every route/city change
@@ -199,7 +201,7 @@ export default function SEO({
         itemOffered: {
           "@type": "Service",
           name: item.title,
-          url: `${baseUrl}${city.slug ? `/${city.slug}` : ""}/service/${item.slug}`,
+          url: `${baseUrl}${city.slug ? `/${city.slug}` : ""}/service/${item.slug}/`,
         },
       })),
     },

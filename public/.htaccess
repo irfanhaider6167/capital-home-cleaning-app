@@ -1,17 +1,24 @@
 RewriteEngine On
 RewriteBase /
 
-# Force HTTPS and WWW (Matches sitemap.xml)
+# 1. Force HTTPS and WWW (Matches sitemap.xml & SEO.jsx)
 
 RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} ^capitalcleaning\.site$ [NC]
 RewriteRule ^(.\*)$ https://www.capitalcleaning.site/$1 [R=301,L]
 
-# Redirect old incorrect URL to the correct Plumbing URL
+# 2. Redirect old incorrect URL to the correct Plumbing URL (with trailing slash)
 
-RewriteRule ^service/plumbring/?$ /service/plumbing [R=301,L]
+RewriteRule ^service/plumbring/?$ https://www.capitalcleaning.site/service/plumbing/ [R=301,L]
 
-# React Router SPA Fallback (Islamabad, Rawalpindi, Lahore routes)
+# 3. Force trailing slash on non-file URLs (fixes duplicate URLs in GSC)
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_URI} !\.[a-zA-Z0-9]{1,5}$
+RewriteCond %{REQUEST_URI} !/$
+RewriteRule ^(.+)$ https://www.capitalcleaning.site/$1/ [R=301,L]
+
+# 4. React Router SPA Fallback (Islamabad, Rawalpindi, Lahore, Sargodha routes)
 
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
